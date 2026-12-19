@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFX HUB | Scripts Roblox em Luau</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Gamer/Cyber) + Inter (Corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgDark: '#05070d',
+                        cardDark: '#0b101d',
+                        neonBlue: '#00d4ff',
+                        neonDeep: '#0088ff',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #05070d;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Grade futurista de fundo */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+        }
+
+        /* Efeitos de brilho Neon */
+        .neon-text {
+            text-shadow: 0 0 12px rgba(0, 212, 255, 0.7), 0 0 28px rgba(0, 136, 255, 0.4);
+        }
+
+        .neon-box {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.12), inset 0 0 1px rgba(0, 212, 255, 0.4);
+        }
+
+        .neon-box:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.28), inset 0 0 2px rgba(0, 212, 255, 0.7);
+        }
+
+        .neon-btn {
+            box-shadow: 0 0 18px rgba(0, 212, 255, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .neon-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8), 0 0 10px rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Animação de pulso de energia azul */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.35; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(1.05); }
+        }
+
+        .energy-orb {
+            animation: pulseGlow 6s ease-in-out infinite;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #05070d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0088ff;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00d4ff;
+        }
+
+        /* Toggle Switch customizado para o Mockup */
+        .toggle-checkbox:checked + .toggle-label {
+            background: linear-gradient(90deg, #0088ff, #00d4ff);
+            box-shadow: 0 0 14px rgba(0, 212, 255, 0.65);
+        }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot {
+            transform: translateX(1.25rem);
+        }
+    </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col antialiased selection:bg-neonBlue selection:text-bgDark">
+
+    <!-- Efeitos de luz ambiente (Background Orbs) -->
+    <div class="fixed top-[-120px] left-[-120px] w-[420px] h-[420px] bg-neonDeep/20 rounded-full blur-[120px] pointer-events-none energy-orb z-0"></div>
+    <div class="fixed bottom-[-120px] right-[-120px] w-[420px] h-[420px] bg-neonBlue/15 rounded-full blur-[120px] pointer-events-none energy-orb z-0" style="animation-delay: 3s;"></div>
+
+    <!-- Notificação Toast (Substitui alert) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-cardDark border border-neonBlue/60 text-white px-5 py-3 rounded-xl shadow-[0_0_25px_rgba(0,212,255,0.4)] flex items-center gap-3">
+            <svg class="w-5 h-5 text-neonBlue shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="toast-message" class="text-sm font-medium">Código copiado para a área de transferência!</span>
+        </div>
+    </div>
+
+    <!-- 1. Navbar Fixa -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-bgDark/80 backdrop-blur-lg border-b border-neonBlue/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#inicio" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonBlue to-neonDeep flex items-center justify-center shadow-[0_0_15px_rgba(0,212,255,0.5)] group-hover:scale-105 transition-transform">
+                    <svg class="w-6 h-6 text-bgDark" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+                    </svg>
+                </div>
+                <span class="font-display font-black text-xl tracking-wider text-white">
+                    MFX <span class="text-neonBlue neon-text">HUB</span>
+                </span>
+            </a>
+
+            <!-- Menu Desktop -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+                <a href="#inicio" class="hover:text-neonBlue transition-colors">Início</a>
+                <a href="#recursos" class="hover:text-neonBlue transition-colors">Recursos</a>
+                <a href="#scripts" class="hover:text-neonBlue transition-colors">Scripts</a>
+                <a href="#executor" class="hover:text-neonBlue transition-colors">Executor</a>
+                <a href="#contato" class="hover:text-neonBlue transition-colors">Contato</a>
+            </nav>
+
+            <!-- Botão CTA Navbar + Menu Mobile -->
+            <div class="flex items-center gap-3">
+                <button onclick="copyMainLoadstring()" class="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-neonDeep to-neonBlue text-bgDark font-bold text-sm px-5 py-2.5 rounded-xl neon-btn cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    Copiar Loadstring
+                </button>
+                <button id="mobile-menu-btn" aria-label="Abrir Menu" class="md:hidden p-2.5 rounded-xl bg-cardDark border border-neonBlue/30 text-neonBlue hover:bg-neonBlue/10 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cardDark/95 backdrop-blur-xl border-b border-neonBlue/20 px-4 pt-3 pb-5 space-y-2">
+            <a href="#inicio" class="block px-4 py-2.5 rounded-lg text-gray-200 hover:bg-neonBlue/10 hover:text-neonBlue font-medium">Início</a>
+            <a href="#recursos" class="block px-4 py-2.5 rounded-lg text-gray-200 hover:bg-neonBlue/10 hover:text-neonBlue font-medium">Recursos</a>
+            <a href="#scripts" class="block px-4 py-2.5 rounded-lg text-gray-200 hover:bg-neonBlue/10 hover:text-neonBlue font-medium">Scripts</a>
+            <a href="#executor" class="block px-4 py-2.5 rounded-lg text-gray-200 hover:bg-neonBlue/10 hover:text-neonBlue font-medium">Executor</a>
+            <a href="#contato" class="block px-4 py-2.5 rounded-lg text-gray-200 hover:bg-neonBlue/10 hover:text-neonBlue font-medium">Contato</a>
+            <button onclick="copyMainLoadstring()" class="w-full mt-2 flex items-center justify-center gap-2 bg-gradient-to-r from-neonDeep to-neonBlue text-bgDark font-bold text-sm px-5 py-3 rounded-xl neon-btn">
+                Copiar Loadstring
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="relative z-10 flex-grow pt-20">
+
+        <!-- 2. Hero Section -->
+        <section id="inicio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 lg:py-28">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Coluna de Texto -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neonBlue/10 border border-neonBlue/40 text-neonBlue text-xs font-semibold uppercase tracking-widest">
+                        <span class="w-2 h-2 rounded-full bg-neonBlue animate-ping"></span>
+                        Versão 2.4 • Luau Otimizado
+                    </div>
+
+                    <h1 class="font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-none text-white">
+                        MFX <span class="text-neonBlue neon-text">HUB</span>
+                    </h1>
+
+                    <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        A central definitiva de <span class="text-white font-semibold">scripts Roblox em Luau</span>. Desenvolvido para máxima performance em <span class="text-neonBlue font-medium">PC e Mobile</span>, com botões arrastáveis, interface touch-friendly e execução rápida no Delta Executor.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <button onclick="copyMainLoadstring()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-neonDeep to-neonBlue text-bgDark font-bold px-8 py-4 rounded-xl neon-btn cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Copiar Loadstring Principal
+                        </button>
+                        <a href="#scripts" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cardDark hover:bg-neonBlue/10 text-white border border-neonBlue/40 font-semibold px-8 py-4 rounded-xl transition-all">
+                            Ver Scripts
+                            <svg class="w-4 h-4 text-neonBlue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <!-- Mini Stats -->
+                    <div class="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-6 border-t border-white/10">
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white">5</div>
+                            <div class="text-xs text-gray-400">Scripts no Hub</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-neonBlue">MH</div>
+                            <div class="text-xs text-gray-400">Bolinha Toggle</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white">0.5s</div>
+                            <div class="text-xs text-gray-400">Cooldown Dash</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Mockup Interativo do Hub (5 Botoes + MH Toggle) -->
+                <div class="lg:col-span-5">
+                    <div id="hub-mockup-card" class="bg-[#080e1e]/95 backdrop-blur-xl rounded-2xl border border-[#183e85] p-5 neon-box relative transition-all">
+                        <!-- Barra superior do mockup -->
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#183e85]/70">
+                            <div class="flex items-center gap-2.5">
+                                <button id="mockup-mh-btn" onclick="toggleMockupHub()" title="Abrir / Fechar Menu MH" class="w-9 h-9 rounded-full bg-[#102858] border border-[#2176f6] text-[#2176f6] font-display font-bold text-xs flex items-center justify-center shadow-[0_0_12px_rgba(33,118,246,0.45)] hover:scale-105 transition-transform cursor-pointer">
+                                    MH
+                                </button>
+                                <div>
+                                    <div class="font-display font-bold text-sm tracking-wider text-white">MFX HUB</div>
+                                    <div class="text-[10px] font-bold tracking-widest text-[#4070c4]">MAIN MENU • SELECT SCRIPT</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="mockup-loading-badge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-[#2176f6]/20 text-[#00d4ff] border border-[#2176f6]/40">LOADING...</span>
+                                <button onclick="replayMockupLoading()" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#2176f6]/20 border border-white/10 text-gray-200 hover:text-neonBlue transition-colors cursor-pointer">
+                                    ↻ Loading
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Overlay de Loading do Mockup -->
+                        <div id="mockup-loading-overlay" class="hidden bg-[#080e1e] border border-[#183e85] rounded-xl p-6 text-center space-y-3 my-2">
+                            <div class="w-12 h-12 mx-auto rounded-xl border-2 border-[#2176f6] flex items-center justify-center font-display font-bold text-white text-sm">MH</div>
+                            <div class="font-display font-bold text-sm text-white">CARREGANDO...</div>
+                            <div id="mockup-load-status" class="text-xs text-gray-400">Verificando ambiente do jogo...</div>
+                            <div class="w-full h-2 bg-[#161d2c] rounded-full overflow-hidden">
+                                <div id="mockup-load-bar" class="h-full bg-[#2176f6] transition-all duration-200" style="width: 0%;"></div>
+                            </div>
+                            <div id="mockup-load-pct" class="text-xs font-bold text-white">0%</div>
+                        </div>
+
+                        <!-- Corpo com os 5 Botoes do Script Lua -->
+                        <div id="mockup-menu-body" class="space-y-2">
+                            <button onclick="runMockupScript(this, '1. INFINITY YIELD', 'Executando Infinity Yield...')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#102858] hover:bg-[#163675] border border-[#183e85] text-left transition-all cursor-pointer">
+                                <span class="font-display font-bold text-xs text-white tracking-wide">1. INFINITY YIELD</span>
+                                <span class="w-5 h-5 rounded-full bg-[#2176f6] text-[#080e1e] text-[10px] flex items-center justify-center font-bold">▶</span>
+                            </button>
+
+                            <button onclick="runMockupScript(this, '2. FLY GUI V3', 'Executando Fly Gui V3...')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#102858] hover:bg-[#163675] border border-[#183e85] text-left transition-all cursor-pointer">
+                                <span class="font-display font-bold text-xs text-white tracking-wide">2. FLY GUI V3</span>
+                                <span class="w-5 h-5 rounded-full bg-[#2176f6] text-[#080e1e] text-[10px] flex items-center justify-center font-bold">▶</span>
+                            </button>
+
+                            <button onclick="runMockupScript(this, '3. MFX MAX', 'Executando MFX MAX...')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#102858] hover:bg-[#163675] border border-[#183e85] text-left transition-all cursor-pointer">
+                                <span class="font-display font-bold text-xs text-white tracking-wide">3. MFX MAX</span>
+                                <span class="w-5 h-5 rounded-full bg-[#2176f6] text-[#080e1e] text-[10px] flex items-center justify-center font-bold">▶</span>
+                            </button>
+
+                            <button onclick="runMockupScript(this, '4. INVISIBLE', 'Executando Invisible...')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#102858] hover:bg-[#163675] border border-[#183e85] text-left transition-all cursor-pointer">
+                                <span class="font-display font-bold text-xs text-white tracking-wide">4. INVISIBLE</span>
+                                <span class="w-5 h-5 rounded-full bg-[#2176f6] text-[#080e1e] text-[10px] flex items-center justify-center font-bold">▶</span>
+                            </button>
+
+                            <button id="mockup-dash-btn" onclick="triggerDashSim()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#102858] hover:bg-[#163675] border border-[#2176f6]/70 text-left transition-all cursor-pointer">
+                                <span class="font-display font-bold text-xs text-white tracking-wide">5. DASH <span class="text-[#00d4ff] font-normal">(MobileDashGui • 0.5s)</span></span>
+                                <span id="dash-sim-badge" class="px-2 py-0.5 rounded-full bg-[#2176f6] text-[#080e1e] text-[10px] font-display font-bold">DASH</span>
+                            </button>
+                        </div>
+
+                        <!-- Estado minimizado (quando MH fecha o menu) -->
+                        <div id="mockup-minimized-state" class="hidden py-8 text-center space-y-2">
+                            <p class="text-sm text-gray-300 font-medium">Menu minimizado para a bolinha <span class="text-[#00d4ff] font-display font-bold">MH</span></p>
+                            <button onclick="toggleMockupHub()" class="px-4 py-2 rounded-xl bg-[#2176f6] text-[#080e1e] font-display font-bold text-xs cursor-pointer">
+                                Reabrir MFX HUB
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] text-center text-gray-500 mt-3">
+                            * Prévia interativa fiel ao seu script Lua (clique em MH para minimizar)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Seção de Recursos (Features) -->
+        <section id="recursos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-neonBlue font-display text-xs font-bold uppercase tracking-widest">Diferenciais</spa
